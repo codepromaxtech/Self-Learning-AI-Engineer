@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous AI Engineer — Monitor</title>
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🤖</div>
+      <div class="brand-text">
+        <div class="brand-title">AI Engineer</div>
+        <div class="brand-sub">Self-Learning System v2.0</div>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" data-tab="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="training">
+        <span class="nav-icon">🎓</span> Training
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="journal">
+        <span class="nav-icon">📖</span> Learning Journal
+        <span class="badge visible" id="journal-badge" style="background:var(--success);color:#fff">LIVE</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="agents">
+        <span class="nav-icon">🤖</span> Agents
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="activity">
+        <span class="nav-icon">📡</span> Events
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="memory">
+        <span class="nav-icon">🧠</span> Memory
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="audit">
+        <span class="nav-icon">📋</span> Audit Log
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="resources">
+        <span class="nav-icon">🖥️</span> Resources
+      </a></li>
+      <li><a href="#" class="nav-link" data-tab="approvals">
+        <span class="nav-icon">✅</span> Approvals
+        <span class="badge" id="approval-badge">0</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="connection-status">
+        <span class="status-dot" id="ws-dot"></span>
+        <span id="ws-status">Connecting...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Overview</div>
+      </div>
+      <div class="header-right">
+        <div class="system-time" id="system-time"></div>
+        <div class="training-controls">
+          <button class="btn btn-success" id="btn-start" onclick="trainingControl('start')">▶ Start</button>
+          <button class="btn btn-warning" id="btn-pause" onclick="trainingControl('pause')" disabled>⏸ Pause</button>
+          <button class="btn btn-danger"  id="btn-stop"  onclick="trainingControl('stop')"  disabled>⏹ Stop</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════
+         Tab: DASHBOARD
+    ══════════════════════════════════════ -->
+    <div class="tab-content active" id="tab-dashboard">
+
+      <!-- Stat cards row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-topics-done">0</div>
+            <div class="stat-label">Topics Completed</div>
+          </div>
+          <div class="stat-trend positive" id="trend-topics">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-in-progress">0</div>
+            <div class="stat-label">In Progress</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚙️</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-cpu">—%</div>
+            <div class="stat-label">CPU Usage</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🧠</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-ram">—%</div>
+            <div class="stat-label">RAM Usage</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-tokens">0</div>
+            <div class="stat-label">Tokens Used</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-events">0</div>
+            <div class="stat-label">Events Fired</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress + Current topic -->
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Training Progress</h3>
+            <span class="card-badge" id="training-status-badge">Idle</span>
+          </div>
+          <div class="card-body">
+            <div class="progress-big">
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" id="overall-progress-bar" style="width:0%"></div>
+              </div>
+              <div class="progress-pct" id="overall-pct">0%</div>
+            </div>
+            <div class="phase-bars">
+              <div class="phase-bar-item">
+                <div class="phase-label">Phase 1 — CS Foundations</div>
+                <div class="progress-bar-wrap sm">
+                  <div class="progress-bar phase1" id="phase1-bar" style="width:0%"></div>
+                </div>
+                <div class="phase-pct" id="phase1-pct">0%</div>
+              </div>
+              <div class="phase-bar-item">
+                <div class="phase-label">Phase 2 — Languages</div>
+                <div class="progress-bar-wrap sm">
+                  <div class="progress-bar phase2" id="phase2-bar" style="width:0%"></div>
+                </div>
+                <div class="phase-pct" id="phase2-pct">0%</div>
+              </div>
+              <div class="phase-bar-item">
+                <div class="phase-label">Phase 3 — Specialization</div>
+                <div class="progress-bar-wrap sm">
+                  <div class="progress-bar phase3" id="phase3-bar" style="width:0%"></div>
+                </div>
+                <div class="phase-pct" id="phase3-pct">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Current Topic</h3></div>
+          <div class="card-body" id="current-topic-card">
+            <div class="empty-state">No active training session</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resource mini-panel + recent events -->
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Server Resources</h3>
+            <a href="#" class="card-hint nav-link" data-tab="resources" style="text-decoration:none">View details →</a>
+          </div>
+          <div class="card-body" id="dash-resources">
+            <div class="empty-state">Loading...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Learning Journal</h3>
+            <a href="#" class="card-hint nav-link" data-tab="journal" style="text-decoration:none">View all →</a>
+          </div>
+          <div class="card-body no-pad">
+            <div class="event-list" id="dash-journal"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent events -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Events</h3>
+          <span class="card-hint">Live stream — last 20</span>
+        </div>
+        <div class="card-body no-pad">
+          <div class="event-list" id="recent-events"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: TRAINING
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-training">
+      <div class="phase-summary-row" id="phase-summary-row"></div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Curriculum — <span id="topics-total-label">81</span> Topics</h3>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="pending">Pending</button>
+            <button class="filter-btn" data-filter="in_progress">In Progress</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn" data-filter="failed">Failed</button>
+          </div>
+        </div>
+        <div class="card-body no-pad">
+          <div id="curriculum-grouped"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: LEARNING JOURNAL
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-journal">
+      <div class="card">
+        <div class="card-header">
+          <h3>Learning Journal</h3>
+          <div class="header-actions">
+            <span class="live-dot"></span>
+            <span style="font-size:12px;color:var(--success);margin-right:8px">Live</span>
+            <button class="btn btn-sm" onclick="clearJournal()">Clear</button>
+            <label class="toggle-label">
+              <input type="checkbox" id="journal-scroll" checked> Auto-scroll
+            </label>
+          </div>
+        </div>
+        <div class="card-body no-pad">
+          <div class="journal-feed" id="journal-feed">
+            <div class="empty-state">Waiting for learning activity...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: AGENTS
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-agents">
+      <div class="agents-grid" id="agents-grid">
+        <div class="empty-state">Loading agents...</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: LIVE EVENTS
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-activity">
+      <div class="card">
+        <div class="card-header">
+          <h3>Live Event Stream</h3>
+          <div class="header-actions">
+            <button class="btn btn-sm" onclick="clearActivity()">Clear</button>
+            <label class="toggle-label">
+              <input type="checkbox" id="auto-scroll" checked> Auto-scroll
+            </label>
+          </div>
+        </div>
+        <div class="card-body no-pad">
+          <div class="live-feed" id="live-feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: MEMORY
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-memory">
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header"><h3>Knowledge Base</h3></div>
+          <div class="card-body no-pad">
+            <div class="knowledge-list" id="knowledge-list">
+              <div class="empty-state">No knowledge stored yet</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Reflections</h3></div>
+          <div class="card-body no-pad">
+            <div class="reflection-list" id="reflection-list">
+              <div class="empty-state">No reflections yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: AUDIT LOG
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-audit">
+      <div class="card">
+        <div class="card-header">
+          <h3>Audit Log</h3>
+          <button class="btn btn-sm" onclick="fetchAuditLog()">Refresh</button>
+        </div>
+        <div class="card-body no-pad">
+          <div class="audit-list" id="audit-list">
+            <div class="empty-state">No audit entries yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: RESOURCES
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-resources">
+
+      <div class="res-gauges">
+        <!-- CPU -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-icon">⚙️</span>
+            <span class="gauge-title">CPU</span>
+            <span class="gauge-pct" id="res-cpu-pct">—</span>
+          </div>
+          <div class="gauge-bar-wrap">
+            <div class="gauge-bar cpu-bar" id="res-cpu-bar" style="width:0%"></div>
+          </div>
+          <div class="gauge-sub" id="res-cpu-sub">— cores · — MHz</div>
+          <div class="per-core-row" id="res-per-core"></div>
+        </div>
+
+        <!-- Memory -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-icon">🧠</span>
+            <span class="gauge-title">Memory</span>
+            <span class="gauge-pct" id="res-mem-pct">—</span>
+          </div>
+          <div class="gauge-bar-wrap">
+            <div class="gauge-bar mem-bar" id="res-mem-bar" style="width:0%"></div>
+          </div>
+          <div class="gauge-sub" id="res-mem-sub">— used of —</div>
+          <div class="gauge-detail" id="res-swap">Swap: —</div>
+        </div>
+
+        <!-- Disk -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-icon">💾</span>
+            <span class="gauge-title">Disk</span>
+            <span class="gauge-pct" id="res-disk-pct">—</span>
+          </div>
+          <div class="gauge-bar-wrap">
+            <div class="gauge-bar disk-bar" id="res-disk-bar" style="width:0%"></div>
+          </div>
+          <div class="gauge-sub" id="res-disk-sub">— used · — free</div>
+        </div>
+
+        <!-- Network -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-icon">🌐</span>
+            <span class="gauge-title">Network</span>
+          </div>
+          <div class="net-row">
+            <div class="net-item">
+              <div class="net-label">↓ RX</div>
+              <div class="net-value" id="res-net-rx">—</div>
+            </div>
+            <div class="net-item">
+              <div class="net-label">↑ TX</div>
+              <div class="net-value" id="res-net-tx">—</div>
+            </div>
+          </div>
+          <div class="gauge-detail" id="res-net-total">Total — / —</div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header"><h3>System Info</h3></div>
+          <div class="card-body">
+            <table class="info-table"><tbody id="res-sysinfo"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Processes by CPU</h3>
+            <span class="card-hint" id="res-proc-count">—</span>
+          </div>
+          <div class="card-body no-pad">
+            <table class="topics-table">
+              <thead><tr><th>PID</th><th>Name</th><th>CPU%</th><th>MEM%</th></tr></thead>
+              <tbody id="res-procs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header"><h3>Load Average</h3></div>
+          <div class="card-body">
+            <div class="load-row">
+              <div class="load-item">
+                <div class="load-value" id="res-load1">—</div>
+                <div class="load-label">1 min</div>
+              </div>
+              <div class="load-item">
+                <div class="load-value" id="res-load5">—</div>
+                <div class="load-label">5 min</div>
+              </div>
+              <div class="load-item">
+                <div class="load-value" id="res-load15">—</div>
+                <div class="load-label">15 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Local LLM — Ollama</h3></div>
+          <div class="card-body">
+            <table class="info-table"><tbody>
+              <tr><td>Model</td><td><code>qwen2.5-coder:7b</code></td></tr>
+              <tr><td>Endpoint</td><td><code>localhost:11434</code></td></tr>
+              <tr><td>Mode</td><td>CPU-only (no GPU)</td></tr>
+              <tr><td>RAM share</td><td id="res-ollama-mem">—</td></tr>
+              <tr><td>Cost</td><td style="color:var(--success)">$0.00 — fully local</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         Tab: APPROVALS (HITL)
+    ══════════════════════════════════════ -->
+    <div class="tab-content" id="tab-approvals">
+      <div class="card">
+        <div class="card-header">
+          <h3>Pending Human Approvals</h3>
+          <span class="card-hint">AI cannot execute Tier 2+ actions without your approval</span>
+        </div>
+        <div class="card-body" id="approvals-list">
+          <div class="empty-state">
+            <div class="empty-icon">✅</div>
+            No pending approvals — all clear!
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>

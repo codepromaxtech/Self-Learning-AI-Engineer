@@ -1,0 +1,24 @@
+# Environment — never commit secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Database & runtime data
+data/
+*.db
+*.sqlite3
+nohup.out
+
+# Logs
+*.log
+/logs/
+
+# OS
+.DS_Store
+Thumbs.db
